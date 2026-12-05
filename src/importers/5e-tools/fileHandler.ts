@@ -1,4 +1,5 @@
 import type { FiveEToolsCategory, FiveEToolsRecord } from './types'
+import { isUnknownArray } from './helpers/mapperHelpers'
 
 export interface VaultAdapter {
   exists(path: string, sensitive?: boolean): Promise<boolean>
@@ -18,6 +19,9 @@ export const IMPORT_CATEGORIES: readonly { value: FiveEToolsCategory; label: str
   { value: 'bestiary', label: 'Monsters' },
   { value: 'items', label: 'Items' },
   { value: 'feats', label: 'Feats' },
+  { value: 'backgrounds', label: 'Backgrounds' },
+  { value: 'species', label: 'Species' },
+  { value: 'classes', label: 'Classes' },
 ]
 
 /**
@@ -29,7 +33,12 @@ export const JSON_KEY_TO_CATEGORY: Readonly<Record<string, FiveEToolsCategory>> 
   feat: 'feats',
   item: 'items',
   baseitem: 'items',
+  magicvariant: 'items',
   spell: 'spells',
+  background: 'backgrounds',
+  race: 'species',
+  subclass: 'classes',
+  class: 'classes',
 }
 
 /**
@@ -112,12 +121,20 @@ export function isJson(path: string): boolean {
 }
 
 function extractRecords(data: Record<string, unknown>, path: string): FiveEToolsRecord[] {
-  const knownKey = Object.keys(JSON_KEY_TO_CATEGORY).find(key => Array.isArray(data[key]))
-  const records = knownKey
-    ? data[knownKey]
-    : Object.values(data).find(value => Array.isArray(value))
+  let records: unknown
+  if (isUnknownArray(data.class) || isUnknownArray(data.subclass)) {
+    records = [
+      ...(isUnknownArray(data.class) ? data.class : []),
+      ...(isUnknownArray(data.subclass) ? data.subclass : []),
+    ]
+  } else {
+    const knownKey = Object.keys(JSON_KEY_TO_CATEGORY).find(key => isUnknownArray(data[key]))
+    records = knownKey
+      ? data[knownKey]
+      : Object.values(data).find(isUnknownArray)
+  }
 
-  if (!Array.isArray(records) || !records.every(record => record && typeof record === 'object' && typeof (record as Record<string, unknown>).name === 'string')) {
+  if (!isUnknownArray(records) || !records.every(record => record && typeof record === 'object' && typeof (record as Record<string, unknown>).name === 'string')) {
     throw new Error(`The JSON file has no named 5etools records: ${path}`)
   }
   return records as FiveEToolsRecord[]

@@ -76,7 +76,7 @@ export abstract class EntityImporter {
       }
       const note = await this.map(record)
       const folder = this.folderFor(note)
-      const path = `${folder}/${slugForNote(note.name)}.md`
+      const path = `${folder}/${note.fileName ?? `${slugForNote(note.name)}.md`}`
       if (await this.vault.exists(path)) {
         skipped += 1
         processed += 1
@@ -93,11 +93,18 @@ export abstract class EntityImporter {
   }
 
   /**
+   * Normalizes raw records before reprint/SRD filtering and mapping.
+   */
+  protected preprocessRecords(records: FiveEToolsRecord[], _container?: Record<string, unknown>): FiveEToolsRecord[] {
+    return records
+  }
+
+  /**
    * Resolves current named records from a path, parsed container, or record array.
    */
   private async resolveRecords(source: string | Record<string, unknown> | FiveEToolsRecord[]): Promise<FiveEToolsRecord[]> {
     if (Array.isArray(source)) {
-      return source.filter(isCurrentRecord)
+      return this.preprocessRecords(source).filter(isCurrentRecord)
     }
     if (typeof source !== 'string') {
       return this.extractRecords(source, 'parsed data')
@@ -122,7 +129,7 @@ export abstract class EntityImporter {
     if (!recordsValue.every(record => record && typeof record === 'object' && typeof (record as Record<string, unknown>).name === 'string')) {
       throw new Error(`The JSON file has unnamed ${this.entityName} records: ${label}`)
     }
-    return recordsValue.filter(isCurrentRecord) as FiveEToolsRecord[]
+    return this.preprocessRecords(recordsValue as FiveEToolsRecord[], container).filter(isCurrentRecord)
   }
 
   /**
