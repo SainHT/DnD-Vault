@@ -7,7 +7,7 @@ import { useElementWidth } from '../../platform/host'
 import { previewCount, shelfColumns } from '../model/featShelves'
 import type { LoreShelf } from '../model/loreShelves'
 import type { CatalogPageState } from './hooks/useCatalogPage'
-import { ActiveFilters, FilterGroup, type ActiveFilter } from './RailFilters'
+import { ActiveFilters, FilterGroup, FilterMenu, type ActiveFilter } from './RailFilters'
 import { HiddenNotes } from './HiddenNotes'
 import { NewNoteButton } from './NewNoteButton'
 import { PageSheetButton, usePageView } from './PageSheet'
@@ -268,8 +268,19 @@ export function ShelfCatalog<R extends CatalogRow>(props: ShelfCatalogProps<R>) 
               <span className="bst-spacer" />
               {clear}
             </div>
-            {search}
-            {narrowFilters}
+            {rail || narrowFilters ? (
+              <FilterMenu
+                search={search}
+                activeCount={activeFilters.length}
+                activeFilters={activeFilters}
+                onClear={catalog.hasActiveFilters ? catalog.clearFilters : null}
+              >
+                {rail}
+                {narrowFilters}
+              </FilterMenu>
+            ) : (
+              search
+            )}
             {filled.length > 1 && (
               <nav aria-label={shelfNav} className="bst-chipnav">
                 {filled.map(({ shelf }) => (
