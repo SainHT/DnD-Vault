@@ -309,26 +309,48 @@ export default function FeatsPage() {
             </nav>
           </header>
 
-          <div ref={scrollerRef} className="my-dnd-vault__scroll">
+          <div ref={scrollerRef} className={view.layout === 'cards' ? 'my-dnd-vault__scroll bst-shelves bst-shelves--narrow' : 'my-dnd-vault__scroll'}>
             <HiddenNotes hidden={hidden} noun="feat" />
             {body ??
-              shelves.map(({ shelf, rows: onShelf }) => (
-                <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`}>
-                  <h2 id={`shelf-${shelf.id}`} className="bst-group-head">
-                    <Dot shelf={shelf} />
-                    {shelf.label}
-                    <span className="bst-group-count">{onShelf.length}</span>
-                  </h2>
-                  {onShelf.map(feat => (
-                    <FeatListRow
-                      key={feat.id}
-                      feat={feat}
-                      selected={feat.id === catalog.selectedId}
-                      onOpen={() => catalog.select(feat.id)}
-                    />
-                  ))}
-                </section>
-              ))}
+              (view.layout === 'cards'
+                ? shelves.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`} className="bst-shelf">
+                      <div className="bst-shelf-head">
+                        <Dot shelf={shelf} large />
+                        <h2 id={`shelf-${shelf.id}`} className="bst-shelf-title">
+                          {shelf.label}
+                        </h2>
+                        <span className="bst-shelf-when">{shelf.when}</span>
+                      </div>
+                      <div className="bst-cards" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+                        {onShelf.map(feat => (
+                          <FeatCard
+                            key={feat.id}
+                            feat={feat}
+                            selected={feat.id === catalog.selectedId}
+                            onOpen={() => catalog.select(feat.id)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                : shelves.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`}>
+                      <h2 id={`shelf-${shelf.id}`} className="bst-group-head">
+                        <Dot shelf={shelf} />
+                        {shelf.label}
+                        <span className="bst-group-count">{onShelf.length}</span>
+                      </h2>
+                      {onShelf.map(feat => (
+                        <FeatListRow
+                          key={feat.id}
+                          feat={feat}
+                          selected={feat.id === catalog.selectedId}
+                          onOpen={() => catalog.select(feat.id)}
+                        />
+                      ))}
+                    </section>
+                  )))}
           </div>
         </>
       )}

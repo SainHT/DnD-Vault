@@ -520,21 +520,38 @@ export default function MagicItemsPage() {
             </nav>
           </header>
 
-          <div ref={scrollerRef} className="my-dnd-vault__scroll">
+          <div ref={scrollerRef} className={view.layout === 'cards' ? 'my-dnd-vault__scroll bst-shelves bst-shelves--narrow' : 'my-dnd-vault__scroll'}>
             <HiddenNotes hidden={hidden} noun="magic item" />
             {body ??
-              shelves.map(({ shelf, rows: onShelf }) => (
-                <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`}>
-                  <h2 id={`shelf-${shelf.id}`} className="bst-group-head">
-                    <Dot shelf={shelf} />
-                    {shelf.label}
-                    <span className="bst-group-count">{onShelf.length}</span>
-                  </h2>
-                  {onShelf.map(i => (
-                    <MagicItemListRow key={i.id} item={i} selected={i.id === catalog.selectedId} onOpen={() => catalog.select(i.id)} />
-                  ))}
-                </section>
-              ))}
+              (view.layout === 'cards'
+                ? shelves.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`} className="bst-shelf">
+                      <div className="bst-shelf-head">
+                        <Dot shelf={shelf} large />
+                        <h2 id={`shelf-${shelf.id}`} className="bst-shelf-title">
+                          {shelf.label}
+                        </h2>
+                        <span className="bst-shelf-when">{itemShelfWhen(shelf, onShelf.length, band(shelf))}</span>
+                      </div>
+                      <div className="bst-cards" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+                        {onShelf.map(i => (
+                          <MagicItemCard key={i.id} item={i} selected={i.id === catalog.selectedId} onOpen={() => catalog.select(i.id)} />
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                : shelves.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`}>
+                      <h2 id={`shelf-${shelf.id}`} className="bst-group-head">
+                        <Dot shelf={shelf} />
+                        {shelf.label}
+                        <span className="bst-group-count">{onShelf.length}</span>
+                      </h2>
+                      {onShelf.map(i => (
+                        <MagicItemListRow key={i.id} item={i} selected={i.id === catalog.selectedId} onOpen={() => catalog.select(i.id)} />
+                      ))}
+                    </section>
+                  )))}
           </div>
         </>
       )}

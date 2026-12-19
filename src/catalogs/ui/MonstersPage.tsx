@@ -332,27 +332,49 @@ export default function MonstersPage() {
             </nav>
           </header>
 
-          <div ref={scrollerRef} className="my-dnd-vault__scroll">
+          <div ref={scrollerRef} className={view.layout === 'cards' ? 'my-dnd-vault__scroll bst-shelves bst-shelves--narrow' : 'my-dnd-vault__scroll'}>
             <HiddenNotes hidden={hidden} noun="monster" />
             <ShelfTokenArt shown={catalog.filtered} />
             {body ??
-              shelves.map(({ tier, rows: onShelf }) => (
-                <section key={tier.id} data-shelf={tier.id} aria-labelledby={`shelf-${tier.id}`}>
-                  <h2 id={`shelf-${tier.id}`} className="bst-group-head">
-                    <Dot tier={tier} />
-                    {tier.label}
-                    <span className="bst-group-count">{onShelf.length}</span>
-                  </h2>
-                  {onShelf.map(m => (
-                    <MonsterListRow
-                      key={m.id}
-                      monster={m}
-                      selected={m.id === catalog.selectedId}
-                      onOpen={() => catalog.select(m.id)}
-                    />
-                  ))}
-                </section>
-              ))}
+              (view.layout === 'cards'
+                ? shelves.map(({ tier, rows: onShelf }) => (
+                    <section key={tier.id} data-shelf={tier.id} aria-labelledby={`shelf-${tier.id}`} className="bst-shelf">
+                      <div className="bst-shelf-head">
+                        <Dot tier={tier} large />
+                        <h2 id={`shelf-${tier.id}`} className="bst-shelf-title">
+                          {tier.label}
+                        </h2>
+                        <span className="bst-shelf-when">{tier.when}</span>
+                      </div>
+                      <div className="bst-cards" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+                        {onShelf.map(m => (
+                          <MonsterCard
+                            key={m.id}
+                            monster={m}
+                            selected={m.id === catalog.selectedId}
+                            onOpen={() => catalog.select(m.id)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                : shelves.map(({ tier, rows: onShelf }) => (
+                    <section key={tier.id} data-shelf={tier.id} aria-labelledby={`shelf-${tier.id}`}>
+                      <h2 id={`shelf-${tier.id}`} className="bst-group-head">
+                        <Dot tier={tier} />
+                        {tier.label}
+                        <span className="bst-group-count">{onShelf.length}</span>
+                      </h2>
+                      {onShelf.map(m => (
+                        <MonsterListRow
+                          key={m.id}
+                          monster={m}
+                          selected={m.id === catalog.selectedId}
+                          onOpen={() => catalog.select(m.id)}
+                        />
+                      ))}
+                    </section>
+                  )))}
           </div>
         </>
       )}

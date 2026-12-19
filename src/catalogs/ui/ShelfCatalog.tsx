@@ -293,34 +293,64 @@ export function ShelfCatalog<R extends CatalogRow>(props: ShelfCatalogProps<R>) 
             )}
           </header>
 
-          <div ref={scrollerRef} className="my-dnd-vault__scroll">
+          <div ref={scrollerRef} className={view.layout === 'cards' ? 'my-dnd-vault__scroll bst-shelves bst-shelves--narrow' : 'my-dnd-vault__scroll'}>
             <HiddenNotes hidden={hidden} noun={noun} />
             {body ??
-              filled.map(({ shelf, rows: onShelf }) => (
-                <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={id(shelf)}>
-                  <h2 id={id(shelf)} className="bst-group-head">
-                    <Dot shelf={shelf} />
-                    {shelf.label}
-                    <span className="bst-group-count">{onShelf.length}</span>
-                  </h2>
-                  {onShelf.map(row => (
-                    <button
-                      key={row.id}
-                      type="button"
-                      aria-pressed={row.id === catalog.selectedId}
-                      onClick={() => catalog.select(row.id)}
-                      className="bst-plain bst-row"
-                    >
-                      {mark?.(row)}
-                      <span className="bst-row-main">
-                        <span className="bst-row-name">{row.name}</span>
-                        <span className="bst-row-kind">{line(row)}</span>
-                      </span>
-                      <Chevron />
-                    </button>
-                  ))}
-                </section>
-              ))}
+              (view.layout === 'cards'
+                ? filled.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={id(shelf)} className="bst-shelf">
+                      <div className="bst-shelf-head">
+                        <Dot shelf={shelf} large />
+                        <h2 id={id(shelf)} className="bst-shelf-title">
+                          {shelf.label}
+                        </h2>
+                        <span className="bst-shelf-when">{shelf.when}</span>
+                      </div>
+                      <div className="bst-cards" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+                        {onShelf.map(row => (
+                          <button
+                            key={row.id}
+                            type="button"
+                            aria-pressed={row.id === catalog.selectedId}
+                            onClick={() => catalog.select(row.id)}
+                            className="bst-plain bst-card"
+                          >
+                            <span className="lk-card-head">
+                              {mark?.(row)}
+                              <span className="bst-card-name">{row.name}</span>
+                            </span>
+                            <span className="bst-feat-prereq">{line(row)}</span>
+                            <CardTags tags={tags?.(row) ?? []} />
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                : filled.map(({ shelf, rows: onShelf }) => (
+                    <section key={shelf.id} data-shelf={shelf.id} aria-labelledby={id(shelf)}>
+                      <h2 id={id(shelf)} className="bst-group-head">
+                        <Dot shelf={shelf} />
+                        {shelf.label}
+                        <span className="bst-group-count">{onShelf.length}</span>
+                      </h2>
+                      {onShelf.map(row => (
+                        <button
+                          key={row.id}
+                          type="button"
+                          aria-pressed={row.id === catalog.selectedId}
+                          onClick={() => catalog.select(row.id)}
+                          className="bst-plain bst-row"
+                        >
+                          {mark?.(row)}
+                          <span className="bst-row-main">
+                            <span className="bst-row-name">{row.name}</span>
+                            <span className="bst-row-kind">{line(row)}</span>
+                          </span>
+                          <Chevron />
+                        </button>
+                      ))}
+                    </section>
+                  )))}
           </div>
         </>
       )}
